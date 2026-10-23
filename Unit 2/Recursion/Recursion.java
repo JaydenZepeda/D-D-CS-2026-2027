@@ -61,10 +61,13 @@ public class Recursion {
 		if (n == 1) {
 			return 1;
 		}
-		if (n == 0) {
-			return 0;
+		if (n == 2) {
+			return 2;
 		}
-		return countWaysToJumpUpStairs(n - 1) + countWaysToJumpUpStairs(n - 2);
+		if (n == 3) {
+			return 4;
+		}
+		return countWaysToJumpUpStairs(n - 2) + countWaysToJumpUpStairs(n - 1) + countWaysToJumpUpStairs(n - 3);
 	}
 
 	// Everything above this line does NOT require a recursive helper method
@@ -94,7 +97,7 @@ public class Recursion {
 		} else if (target > middle) {
 			return binarySearch(target, array, middleIndex + 1, endIndex);
 		} else {
-			return binarySearch(target, array, startIndex, middleIndex);
+			return binarySearch(target, array, startIndex, middleIndex - 1);
 		}
 	}
 
@@ -104,7 +107,18 @@ public class Recursion {
 	// "bc", "abc"
 	// Order is your choice
 	public static void printSubsets(String str) {
+		printSubsets(str, "");
+	}
 
+	private static void printSubsets(String word, String prefix) {
+		if (word.length() == 0) {
+			System.out.println(prefix);
+			return;
+		}
+		String firstLetter = word.substring(0, 1);
+		String remainingString = word.substring(1);
+		printSubsets(remainingString, prefix + firstLetter);
+		printSubsets(remainingString, prefix);
 	}
 
 	// List contains a single String to start.
@@ -114,13 +128,36 @@ public class Recursion {
 	// "cab", "cba"
 	// Order is your choice
 	public static void printPermutations(String str) {
+		printPermutations(str.substring(1), str.substring(0, 1));
+	}
 
+	private static void printPermutations(String word, String firstLetter) {
+		if (word.length() == 0) {
+			return;
+		}
+		for (int i = 0; i < word.length(); i++) {
+			printPermutations(word.substring(i), firstLetter + word.substring(0, i));
+			System.out.println(firstLetter + word);
+		}
+		return;
 	}
 
 	// Performs a mergeSort on the given array of ints
 	// Precondition: you may assume there are NO duplicates!!!
 	public static void mergeSort(int[] ints) {
 
+	}
+
+	private static void mergeSort(int[] ints, int startIndex, int endIndex) {
+		if (startIndex == endIndex - 1) {
+			if (ints[startIndex] > ints[endIndex]) {
+				int copy = ints[startIndex];
+				ints[startIndex] = ints[endIndex];
+				ints[endIndex] = copy;
+			}
+		}
+		mergeSort(ints, startIndex, (startIndex + endIndex) / 2);
+		mergeSort(ints, (startIndex + endIndex) / 2, endIndex);
 	}
 
 	// Performs a quickSort on the given array of ints
