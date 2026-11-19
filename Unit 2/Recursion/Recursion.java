@@ -58,6 +58,9 @@ public class Recursion {
 	// Jumping 1-1-2 is considered different than jumping 1-2-1
 	// Precondition: n > 0
 	public static long countWaysToJumpUpStairs(int n) {
+		if (n <= 0) {
+			return 0;
+		}
 		if (n == 1) {
 			return 1;
 		}
@@ -110,6 +113,7 @@ public class Recursion {
 		printSubsets(str, "");
 	}
 
+	// gets subsets of word and adds prefix
 	private static void printSubsets(String word, String prefix) {
 		if (word.length() == 0) {
 			System.out.println(prefix);
@@ -128,16 +132,19 @@ public class Recursion {
 	// "cab", "cba"
 	// Order is your choice
 	public static void printPermutations(String str) {
-		printPermutations(str.substring(1), str.substring(0, 1));
+		printPermutations(str, "");
 	}
 
-	private static void printPermutations(String word, String firstLetter) {
+	// prints permuations of word and adds prefix
+	private static void printPermutations(String word, String prefix) {
 		if (word.length() == 0) {
+			System.out.println(prefix);
 			return;
 		}
 		for (int i = 0; i < word.length(); i++) {
-			printPermutations(word.substring(i), firstLetter + word.substring(0, i));
-			System.out.println(firstLetter + word);
+			String letter = word.substring(i, i + 1);
+			String remainingString = word.substring(0, i) + word.substring(i + 1);
+			printPermutations(remainingString, prefix + letter);
 		}
 		return;
 	}
@@ -145,26 +152,85 @@ public class Recursion {
 	// Performs a mergeSort on the given array of ints
 	// Precondition: you may assume there are NO duplicates!!!
 	public static void mergeSort(int[] ints) {
-
+		mergeSort(ints, 0, ints.length - 1);
 	}
 
+	// mergesorts ints from start to end - recursively
 	private static void mergeSort(int[] ints, int startIndex, int endIndex) {
-		if (startIndex == endIndex - 1) {
-			if (ints[startIndex] > ints[endIndex]) {
-				int copy = ints[startIndex];
-				ints[startIndex] = ints[endIndex];
-				ints[endIndex] = copy;
+		if (startIndex >= endIndex) {
+			return;
+		}
+		int mid = (startIndex + endIndex) / 2;
+		mergeSort(ints, startIndex, mid);
+		mergeSort(ints, mid + 1, endIndex);
+		merge(ints, startIndex, mid, endIndex);
+	}
+
+	// merges ints together from start to mid and mid to end
+	private static void merge(int[] ints, int startIndex, int mid, int endIndex) {
+		int[] temp = new int[endIndex - startIndex + 1];
+		int i = startIndex;
+		int j = mid + 1;
+		for (int k = 0; k < temp.length; k++) {
+			if (i > mid) {
+				temp[k] = ints[j];
+				j++;
+			} else if (j > endIndex) {
+				temp[k] = ints[i];
+				i++;
+			} else if (ints[i] <= ints[j]) {
+				temp[k] = ints[i];
+				i++;
+			} else {
+				temp[k] = ints[j];
+				j++;
 			}
 		}
-		mergeSort(ints, startIndex, (startIndex + endIndex) / 2);
-		mergeSort(ints, (startIndex + endIndex) / 2, endIndex);
+		for (int l = 0; l < temp.length; l++) {
+			ints[startIndex + l] = temp[l];
+		}
 	}
 
 	// Performs a quickSort on the given array of ints
 	// Use the middle element (index n/2) as the pivot
 	// Precondition: you may assume there are NO duplicates!!!
 	public static void quickSort(int[] ints) {
+		if (ints == null || ints.length <= 1) {
+			return;
+		}
+		quickSort(ints, 0, ints.length - 1);
+	}
 
+	// sorts ints from start to end - recursively
+	private static void quickSort(int[] ints, int start, int end) {
+		if (start >= end) {
+			return;
+		}
+		int index = pivot(ints, start, end);
+		quickSort(ints, start, index - 1);
+		quickSort(ints, index + 1, end);
+	}
+
+	// gets the pivot from ints in the range from start to end
+	private static int pivot(int[] ints, int start, int end) {
+		int mid = start + (end - start) / 2;
+		int pivot = ints[mid];
+		int temp = ints[mid];
+		ints[mid] = ints[end];
+		ints[end] = temp;
+		int i = start;
+		for (int j = start; j < end; j++) {
+			if (ints[j] < pivot) {
+				int smallerNum = ints[i];
+				ints[i] = ints[j];
+				ints[j] = smallerNum;
+				i++;
+			}
+		}
+		int t = ints[i];
+		ints[i] = ints[end];
+		ints[end] = t;
+		return i;
 	}
 
 	// Prints a sequence of moves (one on each line)
@@ -174,7 +240,18 @@ public class Recursion {
 	// the form "1 -> 2", meaning "take the top disk of tower 1 and
 	// put it on tower 2" etc.
 	public static void solveHanoi(int startingDisks) {
+		solveHanoi(startingDisks, 0, 2);
+	}
 
+	// moves starting disks to end posistion from start posistion
+	private static void solveHanoi(int startingDisks, int startPosition, int endPosition) {
+		if (startingDisks == 0) {
+			return;
+		}
+		int other = 3 - startPosition - endPosition;
+		solveHanoi(startingDisks - 1, startPosition, other);
+		System.out.println(startPosition + " -> " + endPosition);
+		solveHanoi(startingDisks - 1, other, endPosition);
 	}
 
 	// You are partaking in a scavenger hunt!
@@ -196,8 +273,28 @@ public class Recursion {
 	// Then the best possible result is getting the item at time 3 and the one at
 	// time 9
 	// for a total of 20 points, so it would return 20.
+	// Time is always in order - no negatives - no dupe times
 	public static int scavHunt(int[] times, int[] points) {
+		return scavHunt(times, points, 0);
+	}
 
+	// finds best path to take from startIndex
+	public static int scavHunt(int[] times, int[] points, int startIndex) {
+		if (startIndex >= times.length) {
+			return 0;
+		}
+		int skipPath = scavHunt(times, points, startIndex + 1);
+		int next = times.length;
+		for (int i = startIndex + 1; i < points.length; i++) {
+			if (times[i] >= times[startIndex] + 5 && next == times.length) {
+				next = i;
+			}
+		}
+		int takePath = points[startIndex] + scavHunt(times, points, next);
+		if (takePath > skipPath) {
+			return takePath;
+		}
+		return skipPath;
 	}
 
 }
