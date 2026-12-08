@@ -99,20 +99,16 @@ public class FolderNode extends FileSystemNode {
     @Override
     public int getHeight() {
         // TODO: compute the maximum height among children; empty folders have value 0
-        if (children.isEmpty()) {
+        if (!isFolder() || children.isEmpty()) {
             return 0;
         }
-        int hieght = 0;
-        for (FileSystemNode fileSystemNode : children) {
-            if (fileSystemNode.isFolder()) {
-                hieght++;
-                break;
+        int height = 0;
+        for (int i = 0; i < children.size() - 1; i++) {
+            if (children.get(i).getHeight() > children.get(i + 1).getHeight()) {
+                height = children.get(i).getHeight();
             }
         }
-        for (FileSystemNode fileSystemNode : children) {
-            fileSystemNode.getHeight();
-        }
-        return hieght;
+        return height + 1;
     }
 
     @Override
@@ -129,6 +125,9 @@ public class FolderNode extends FileSystemNode {
     @Override
     public int getTotalNodeCount() {
         // TODO: count this directory plus all descendant files and folders
+        if (!isFolder() || children.isEmpty()) {
+            return 1;
+        }
         int total = 0;
         for (FileSystemNode file : children) {
             total += file.getTotalNodeCount();

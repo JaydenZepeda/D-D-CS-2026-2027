@@ -1,4 +1,5 @@
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.PrintStream;
 
 /**
@@ -17,11 +18,13 @@ import java.io.PrintStream;
  */
 public class FileSystemTester {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws FileNotFoundException {
 
         // // 1. Construct a tree and check root
-        // FileSystemTree tree = new FileSystemTree();
-        // FolderNode root = tree.getRoot();
+        FileSystemTree tree = new FileSystemTree();
+
+        Navigator nvg = new Navigator(tree);
+        nvg.run("commands.txt");
 
         // if (root == null) {
         // System.out.println("[FAIL] Root is null. FileSystemTree.getRoot() must return
@@ -46,11 +49,12 @@ public class FileSystemTester {
         // int sizeRoot = root.getSize();
         // int totalNodesRoot = root.getTotalNodeCount();
 
-        FileSystemTree tree = new FileSystemTree();
-        (tree.getRoot()).addFolder("folder 1");
-        ((FolderNode) (tree.getRoot()).getChildByName("folder 1")).addFolder("folder 2");
-        FolderNode n = (FolderNode) tree.getRoot().getChildByName("folder 1");
-        ((FolderNode) n.getChildByName("folder 2")).addFile("file", 20);
-        System.out.println(n.getChildByName("folder 2").toString());
+        // FileSystemTree tree = new FileSystemTree();
+        // (tree.getRoot()).addFolder("folder 1");
+        // ((FolderNode) (tree.getRoot()).getChildByName("folder 1")).addFolder("folder
+        // 2");
+        // FolderNode n = (FolderNode) tree.getRoot().getChildByName("folder 1");
+        // ((FolderNode) n.getChildByName("folder 2")).addFile("file", 20);
+        // System.out.println(n.getChildByName("folder 2").toString());
     }
 }

@@ -6,3 +6,12 @@ depth
 height
 size
 count
+cd src
+mkdir waterpolo
+cd docs
+touch hello.md 30
+cd waterpolo
+depth
+height
+size
+count

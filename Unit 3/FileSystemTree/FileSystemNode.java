@@ -40,7 +40,11 @@ public abstract class FileSystemNode {
      */
     public int getDepth() {
         // TODO: compute depth by following parent references up to the root
-        return 0;
+        int depth = 0;
+        for (FileSystemNode node = this; node.getParent() != null; node = node.getParent()) {
+            depth++;
+        }
+        return depth;
     }
 
     /**
@@ -71,7 +75,7 @@ public abstract class FileSystemNode {
         // TODO: build a string like "/root/folder/subfolder/file"
         StringBuilder s = new StringBuilder();
         for (FileSystemNode n = this; n.getParent() != null; n = n.getParent()) {
-            s.append("/" + n.getName() + s);
+            s.insert(0, ("/" + n.getName() + s));
         }
         return s.toString();
     }

@@ -1,4 +1,6 @@
 import java.util.Scanner;
+import java.io.File;
+import java.io.FileNotFoundException;
 
 /**
  * Handles interactive navigation of the file system
@@ -42,8 +44,10 @@ public class Navigator {
      * Executes the commands in a txt file, repeatedly reading a single line,
      * interpreting it as a command with arguments, and executing it until the end
      * of the file
+     * 
+     * @throws FileNotFoundException
      */
-    public void run(String fileName) {
+    public void run(String fileName) throws FileNotFoundException {
         Scanner reader = new Scanner(new File(fileName));
         while (reader.hasNext()) {
             String line = reader.nextLine();
@@ -55,13 +59,22 @@ public class Navigator {
     /**
      * Changes the current directory based on a single path argument.
      * Behavior should mirror typical Unix shells:
-     * - "." refers to the current directory (no change).
+     * - "." refers to the current directory (no change). ingore
      * - ".." moves to the parent directory (if one exists).
-     * - Paths starting with "/" are interpreted from the root directory.
+     * - Paths starting with "/" are interpreted from the root directory. ignore
      * - Other paths are interpreted relative to the current directory.
      */
     private void cd(String[] args) {
         // TODO: implement directory navigation
+        if (args[0].equals("..")) {
+            currentDirectory = currentDirectory.getParent();
+        } else {
+            FileSystemNode a = currentDirectory.getChildByName(args[0]);
+            if (a != null && a.isFolder()) {
+                FolderNode folder = (FolderNode) a;
+                currentDirectory = folder;
+            }
+        }
     }
 
     /**
@@ -70,6 +83,10 @@ public class Navigator {
      */
     private void ls(String[] args) {
         // TODO: print names of all child nodes of currentDirectory
+        for (FileSystemNode node : currentDirectory.getChildren()) {
+            System.out.println(node.getName());
+        }
+
     }
 
     /**
@@ -78,6 +95,7 @@ public class Navigator {
     private void mkdir(String[] args) {
         // TODO: read folder name from args and delegate to
         // currentDirectory.addFolder(...)
+        currentDirectory.addFolder(args[0]);
     }
 
     /**
@@ -86,6 +104,7 @@ public class Navigator {
     private void touch(String[] args) {
         // TODO: read file name and size from args and delegate to
         // currentDirectory.addFile(...)
+        currentDirectory.addFile(args[0], Integer.parseInt(args[1]));
     }
 
     /**
@@ -95,6 +114,8 @@ public class Navigator {
      */
     private void find(String[] args) {
         // TODO: use recursive search starting at currentDirectory
+        currentDirectory.containsNameRecursive(args[0]); // print path***
+
     }
 
     /**
@@ -103,6 +124,7 @@ public class Navigator {
      */
     private void pwd(String[] args) {
         // TODO: use currentDirectory.toString() or similar path builder
+        System.out.println(currentDirectory.toString());
     }
 
     /**
@@ -111,6 +133,13 @@ public class Navigator {
      */
     private void tree(String[] args) {
         // TODO: implement tree-style printing with indentation and branch characters
+        FolderNode root = currentDirectory;
+        for (FileSystemNode node = currentDirectory; node.getParent() != null; node = node.getParent()) {
+            root = (FolderNode) node;
+        }
+        for (FileSystemNode node : root.getChildren()) {
+            System.out.println(node.getName());
+        }
     }
 
     /**
@@ -119,6 +148,7 @@ public class Navigator {
      */
     private void count(String[] args) {
         // TODO: call a counting method on currentDirectory
+        System.out.println(currentDirectory.getTotalNodeCount());
     }
 
     /**
@@ -126,6 +156,7 @@ public class Navigator {
      */
     private void size(String[] args) {
         // TODO: call a size-calculation method on currentDirectory
+        System.out.println(currentDirectory.getSize());
     }
 
     /**
@@ -134,6 +165,7 @@ public class Navigator {
      */
     private void depth(String[] args) {
         // TODO: use a depth method on currentDirectory
+        System.out.println(currentDirectory.getDepth());
     }
 
     /**
@@ -143,7 +175,7 @@ public class Navigator {
      */
     private void height(String[] args) {
         // TODO: use a height method on currentDirectory
-        System.out.println(currentDirectory.height());
+        System.out.println(currentDirectory.getHeight());
     }
 
     /**
